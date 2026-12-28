@@ -64,6 +64,11 @@ class CFMLAnnotator : Annotator
             """(?:</\s*([a-zA-Z0-9_:\-]+)\s*>)|(?:<([a-zA-Z0-9_:\-]+)((?:[^'">]|"[^"]*"|'[^']*')*?)(\/?>))"""
         )
 
+        private val VALIDATABLE_CFML_TAG_PATTERN = Pattern.compile(
+            """(?:</\s*([a-zA-Z0-9_:\-]+)\s*>)|(?:<(cf[a-zA-Z0-9_:\-]*|[a-zA-Z0-9_:\-]+:[a-zA-Z0-9_:\-]+)((?:[^'">]|"[^"]*"|'[^']*')*?)(/?>))""",
+            Pattern.CASE_INSENSITIVE
+        )
+
         private val ATTRIBUTE_PATTERN = Pattern.compile(
             """\b([a-zA-Z0-9_:\-]+)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)"""
         )
@@ -401,7 +406,7 @@ class CFMLAnnotator : Annotator
     {
         val pairedOptionalTagOpenOffsets = findPairedOptionalTagOpenOffsets(text, commentRanges, stringRanges)
         val tagStack = ArrayDeque<TagInfo>()
-        val matcher = TAG_PATTERN.matcher(text)
+        val matcher = VALIDATABLE_CFML_TAG_PATTERN.matcher(text)
 
         while (matcher.find())
         {

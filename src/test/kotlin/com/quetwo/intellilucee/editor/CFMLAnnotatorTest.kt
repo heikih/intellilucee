@@ -449,6 +449,20 @@ class CFMLAnnotatorTest : BasePlatformTestCase()
     }
 
     @Test
+    fun testCfloopWithConditionalAttributeTagDoesNotAppearUnclosed()
+    {
+        val code = """
+            <cfloop index="item" list="#request.items#">
+                <option value="#item#"<cfif ListFind(form.selectedItems, item)> selected="selected"</cfif>>#item#</option>
+            </cfloop>
+        """.trimIndent()
+
+        myFixture.configureByText("loop_conditional_attribute.cfm", code)
+        val errors = myFixture.doHighlighting().filter { it.severity == HighlightSeverity.ERROR }
+        assertTrue("A conditional tag inside an HTML attribute must not leave cfloop unclosed, but got: $errors", errors.isEmpty())
+    }
+
+    @Test
     fun testCfexitDoesNotRequireClosingTag()
     {
         val code = """
